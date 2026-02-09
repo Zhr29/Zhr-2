@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أثر | الزراعة الذكية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Tajawal', sans-serif;
+    }
+    .page {
+      display: none;
+      animation: fadeIn 0.4s ease-out;
+    }
+    .page.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(196, 181, 253, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(196, 181, 253, 0.7); }
+    }
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    .glow-animation {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    /* الألوان الجديدة: خزامى فاتح جداً + أصفر رملي + أخضر */
+    .gradient-primary {
+      background: linear-gradient(135deg, #C4B5FD 0%, #B794F6 50%, #A78BFA 100%);
+    }
+    .gradient-warm {
+      background: linear-gradient(135deg, #D4A574 0%, #C49A6C 50%, #B39364 100%);
+    }
+    .gradient-green {
+      background: linear-gradient(135deg, #34D399 0%, #10B981 50%, #059669 100%);
+    }
+    .color-purple { color: #A78BFA; }
+    .bg-purple { background-color: #A78BFA; }
+    .bg-purple-light { background-color: #F3E8FF; }
+    .color-sandy { color: #D4A574; }
+    .bg-sandy { background-color: #D4A574; }
+    .bg-sandy-light { background-color: #FAF5F0; }
+    .color-green { color: #34D399; }
+    .bg-green { background-color: #34D399; }
+    .bg-green-light { background-color: #D1FAE5; }
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #C4B5FD 0%, #A78BFA 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(196, 181, 253, 0.5);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-secondary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(52, 211, 153, 0.4);
+    }
+    .btn-sandy {
+      background: linear-gradient(135deg, #D4A574 0%, #C49A6C 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-sandy:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(212, 165, 116, 0.4);
+    }
+    .nav-link {
+      position: relative;
+      transition: color 0.3s ease;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      right: 0;
+      width: 0;
+      height: 2px;
+      background: #C4B5FD;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    .success-message {
+      animation: slideIn 0.5s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .input-field {
+      border: 2px solid #E5E7EB;
+      transition: all 0.3s ease;
+    }
+    .input-field:focus {
+      border-color: #C4B5FD;
+      box-shadow: 0 0 0 3px rgba(196, 181, 253, 0.15);
+    }
+    .gps-map {
+      width: 100%;
+      height: 400px;
+      background: linear-gradient(135deg, #D1FAE5 0%, #E0F2FE 100%);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #A78BFA;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4B5FD;
+      border-radius: 4px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-gray-50 overflow-auto">
+  <div id="app" class="h-full w-full"><!-- Navigation -->
+   <nav id="navbar" class="fixed top-0 right-0 left-0 z-50 bg-white/95 backdrop-blur-md shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex justify-between items-center h-16">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+       <div class="w-10 h-10 rounded-full gradient-primary flex items-center justify-center"><span class="text-white text-xl">🌱</span>
+       </div><span class="text-xl font-bold color-purple">أثر</span>
+      </div>
+      <div id="user-info" class="hidden md:flex items-center gap-4"><span class="text-sm text-gray-600" id="user-name"></span> <button onclick="logout()" class="text-sm text-red-500 hover:text-red-700">تسجيل خروج</button>
+      </div><button class="md:hidden text-gray-700" onclick="toggleMobileMenu()">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+       </svg></button>
+     </div>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+     <div class="px-4 py-3 space-y-2"><a class="block py-2 text-gray-700 hover:text-purple-600" onclick="navigateTo('home'); toggleMobileMenu()">الرئيسية</a> <a class="block py-2 text-gray-700 hover:text-purple-600" onclick="navigateTo('about'); toggleMobileMenu()">عن أثر</a> <a class="block py-2 text-gray-700 hover:text-purple-600" onclick="navigateTo('contact'); toggleMobileMenu()">تواصل معنا</a>
+     </div>
+    </div>
+   </nav><!-- Page 1: Home -->
+   <div id="home" class="page active">
+    <div class="min-h-screen gradient-primary flex items-center justify-center pt-16 px-4">
+     <div class="max-w-6xl mx-auto text-center">
+      <div class="mb-8 float-animation">
+       <div class="w-32 h-32 mx-auto rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center glow-animation"><span class="text-6xl">🌿</span>
+       </div>
+      </div>
+      <h1 class="text-4xl md:text-6xl font-bold text-white mb-6">🌿 مستقبل الزراعة يبدأ من هنا</h1>
+      <p class="text-xl md:text-2xl text-purple-100 mb-10 max-w-3xl mx-auto leading-relaxed">نحول الزراعه التقليدية الى تجربة ذكية ومستدامة باستخدام التقنيات الحديثة ، لتحقيق الكفاءة في استخدام المياه وزيادة الإنتاجية</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center"><button onclick="navigateTo('login')" class="btn-primary px-8 py-4 rounded-full text-white font-bold text-lg flex items-center justify-center gap-2"> <span>🌱</span> <span>ابدأ الآن</span> </button> <button onclick="navigateTo('about')" class="bg-white/20 backdrop-blur-sm hover:bg-white/30 px-8 py-4 rounded-full text-white font-bold text-lg transition-all flex items-center justify-center gap-2"> <span>📱</span> <span>عن التطبيق</span> </button>
+      </div><!-- Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16">
+       <div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-white">
+        <div class="text-3xl font-bold">
+         +500
+        </div>
+        <div class="text-purple-100 text-sm">
+         مستخدم نشط
+        </div>
+       </div>
+       <div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-white">
+        <div class="text-3xl font-bold">
+         +100
+        </div>
+        <div class="text-purple-100 text-sm">
+         مزرعة
+        </div>
+       </div>
+       <div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-white">
+        <div class="text-3xl font-bold">
+         24/7
+        </div>
+        <div class="text-purple-100 text-sm">
+         دعم فني
+        </div>
+       </div>
+       <div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-white">
+        <div class="text-3xl font-bold">
+         🌍
+        </div>
+        <div class="text-purple-100 text-sm">
+         مستدام
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Page 2: Login -->
+   <div id="login" class="page">
+    <div class="min-h-screen bg-gradient-to-br from-purple-50 to-green-50 pt-24 px-4 pb-12">
+     <div class="max-w-md mx-auto">
+      <div class="bg-white rounded-3xl p-8 shadow-lg">
+       <div class="text-center mb-8">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full gradient-primary flex items-center justify-center"><span class="text-3xl">🌱</span>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800">تسجيل الدخول</h2>
+        <p class="text-gray-500 text-sm mt-2">ابدأ رحلتك في الزراعة الذكية</p>
+       </div><!-- Login Form -->
+       <div id="login-form" class="space-y-4">
+        <div><label for="login-name" class="block text-sm font-medium text-gray-700 mb-2">الاسم الكامل</label> <input type="text" id="login-name" class="input-field w-full px-4 py-3 rounded-xl focus:outline-none" placeholder="أدخل اسمك الكامل">
+        </div>
+        <div><label for="id-number" class="block text-sm font-medium text-gray-700 mb-2">رقم الهوية / الإقامة</label> <input type="text" id="id-number" inputmode="numeric" class="input-field w-full px-4 py-3 rounded-xl focus:outline-none" placeholder="10 أرقام (يبدأ بـ 1 أو 2)">
+         <p class="text-xs text-gray-500 mt-1">يجب أن يكون 10 أرقام ويبدأ بـ 1 أو 2</p>
+        </div>
+        <div><label for="login-password" class="block text-sm font-medium text-gray-700 mb-2">كلمة المرور</label> <input type="password" id="login-password" class="input-field w-full px-4 py-3 rounded-xl focus:outline-none" placeholder="اختر كلمة مرور قوية">
+        </div><button onclick="handleLogin()" class="btn-primary w-full py-4 rounded-xl text-white font-bold text-lg mt-6"> دخول </button>
+        <p class="text-center text-gray-500 text-sm mt-4"><span id="login-error" class="text-red-500"></span></p>
+       </div><!-- Login Success -->
+       <div id="login-success" class="hidden text-center">
+        <div class="text-4xl mb-4">
+         ✅
+        </div>
+        <p class="text-green-600 font-bold">تم تسجيل الدخول بنجاح!</p><button onclick="navigateTo('farming-type')" class="btn-secondary w-full py-3 rounded-xl text-white font-bold mt-6"> المتابعة </button>
+       </div>
+      </div>
+      <div class="text-center mt-6"><button onclick="navigateTo('home')" class="text-gray-500 hover:text-purple-600 text-sm"> ← العودة للرئيسية </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Page 3: Farming Type Selection -->
+   <div id="farming-type" class="page">
+    <div class="min-h-screen bg-gradient-to-br from-purple-50 to-green-50 pt-24 px-4 pb-12">
+     <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+       <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">اختر نوع الزراعة</h2>
+       <p class="text-gray-600 text-lg">اختر ما يناسبك للبدء في رحلتك</p>
+      </div><!-- GPS Location -->
+      <div class="bg-white rounded-3xl p-8 shadow-lg mb-8">
+       <h3 class="text-xl font-bold text-gray-800 mb-4">📍 تحديد الموقع (GPS)</h3>
+       <div class="gps-map">
+        <div class="text-center"><span class="text-6xl block mb-4">🗺️</span>
+         <p class="text-gray-600">الموقع الحالي: المنطقة الشرقية</p><button onclick="getLocation()" class="btn-primary px-6 py-2 rounded-full text-white mt-4 text-sm"> تحديث الموقع </button>
+        </div>
+       </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6"><!-- Home Farming -->
+       <div class="bg-white rounded-3xl p-8 shadow-lg card-hover cursor-pointer border-2 border-transparent hover:border-purple-400" onclick="startHomeFarming()">
+        <div class="w-20 h-20 mx-auto mb-6 rounded-2xl gradient-primary flex items-center justify-center"><span class="text-4xl">🏡</span>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-3 text-center">الزراعة في المنزل</h3>
+        <p class="text-gray-600 text-center mb-4">زارع نباتاتك في المنزل وحديقتك الخاصة</p>
+        <ul class="space-y-2 text-gray-500 text-sm">
+         <li class="flex items-center gap-2"><span class="text-purple-500">✓</span> إرشادات شخصية</li>
+         <li class="flex items-center gap-2"><span class="text-purple-500">✓</span> تنبيهات ري ذكية</li>
+         <li class="flex items-center gap-2"><span class="text-purple-500">✓</span> متابعة دقيقة</li>
+        </ul>
+       </div><!-- Public Farming -->
+       <div class="bg-white rounded-3xl p-8 shadow-lg card-hover cursor-pointer border-2 border-transparent hover:border-green-400" onclick="startPublicFarming()">
+        <div class="w-20 h-20 mx-auto mb-6 rounded-2xl gradient-green flex items-center justify-center"><span class="text-4xl">🌳</span>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-3 text-center">الزراعة في الأماكن العامة</h3>
+        <p class="text-gray-600 text-center mb-4">ساهم في تخضير مجتمعك والأماكن العامة</p>
+        <ul class="space-y-2 text-gray-500 text-sm">
+         <li class="flex items-center gap-2"><span class="text-green-500">✓</span> عمل تطوعي</li>
+         <li class="flex items-center gap-2"><span class="text-green-500">✓</span> رعاية مجتمعية</li>
+         <li class="flex items-center gap-2"><span class="text-green-500">✓</span> مكافآت وأوسمة</li>
+        </ul>
+       </div>
+      </div>
+      <div class="text-center mt-8"><button onclick="logout()" class="text-gray-500 hover:text-purple-600 flex items-center gap-2 mx-auto">
+        <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg><span>تسجيل خروج</span> </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Page 4: Home Farming - Place Size -->
+   <div id="home-farming-size" class="page">
+    <div class="min-h-screen bg-gradient-to-br from-purple-50 to-green-50 pt-24 px-4 pb-12">
+     <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+       <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">🏡 الزراعة في المنزل</h2>
+       <p class="text-gray-600 text-lg">اختر حجم مكان الزراعة</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 mb-8">
+       <div class="bg-white rounded-3xl p-8 shadow-lg card-hover cursor-pointer border-2 border-transparent hover:border-purple-400" onclick="selectPlaceSize('small')">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-purple-light flex items-center justify-center"><span class="text-3xl">🪴</span>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2 text-center">صغير</h3>
+        <p class="text-gray-600 text-center text-sm">أواني وحاويات صغيرة</p>
+       </div>
+       <div class="bg-white rounded-3xl p-8 shadow-lg card-hover cursor-pointer border-2 border-transparent hover:border-green-400" onclick="selectPlaceSize('medium')">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-green-light flex items-center justify-center"><span class="text-3xl">🌱</span>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2 text-center">متوسط</h3>
+        <p class="text-gray-600 text-center text-sm">حديقة عادية</p>
+       </div>
+       <div class="bg-white rounded-3xl p-8 shadow-lg card-hover cursor-pointer border-2 border-transparent hover:border-sandy" onclick="selectPlaceSize('large')">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-sandy-light flex items-center justify-center"><span class="text-3xl">🌳</span>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2 text-center">كبير</h3>
+        <p class="text-gray-600 text-center text-sm">مساحة واسعة</p>
+       </div>
+      </div><!-- Weather Section -->
+      <div class="bg-white rounded-3xl p-8 shadow-lg mb-8">
+       <h3 class="text-xl font-bold text-gray-800 mb-4">🌤️ الطقس الحالي</h3>
+       <div class="grid md:grid-cols-4 gap-4">
+        <div class="bg-blue-50 rounded-xl p-4 text-center"><span class="text-3xl block mb-2">🌡️</span>
+         <p class="text-sm text-gray-600">32°</p>
+         <p class="text-xs text-gray-500">درجة الحرارة</p>
+        </div>
+        <div class="bg-blue-50 rounded-xl p-4 text-center"><span class="text-3xl block mb-2">💧</span>
+         <p class="text-sm text-gray-600">45%</p>
+         <p class="text-xs text-gray-500">الرطوبة</p>
+        </div>
+        <div class="bg-blue-50 rounded-xl p-4 text-center"><span class="text-3xl block mb-2">💨</span>
+         <p class="text-sm text-gray-600">12 km/h</p>
+         <p class="text-xs text-gray-500">الرياح</p>
+        </div>
+        <div class="bg-blue-50 rounded-xl p-4 text-center"><span class="text-3xl block mb-2">☀️</span>
+         <p class="text-sm text-gray-600">صحو</p>
+         <p class="text-xs text-gray-500">الحالة</p>
+        </div>
+       </div>
+      </div>
+      <div class="text-center"><button onclick="navigateTo('farming-type')" class="text-gray-500 hover:text-purple-600 flex items-center gap-2 mx-auto">
+        <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg><span>العودة</span> </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Page 5: Plant Selection -->
+   <div id="plant-selection" class="page">
+    <div class="min-h-screen bg-gradient-to-br from-purple-50 to-green-50 pt-24 px-4 pb-12">
+     <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12">
+       <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">🌿 اختر النبات المناسب</h2>
+       <p class="text-gray-600 text-lg" id="place-size-text">المنطقة الشرقية - حجم صغير</p>
+      </div><!-- Search -->
+      <div class="mb-8"><input type="text" id="plant-search" placeholder="ابحث عن النبات..." class="input-field w-full px-6 py-3 rounded-xl focus:outline-none">
+      </div><!-- Plants Grid -->
+      <div id="plants-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8"><!-- Plants will be generated here -->
+      </div>
+      <div class="text-center"><button onclick="navigateTo('home-farming-size')" class="text-gray-500 hover:text-purple-600 flex items-center gap-2 mx-auto">
+        <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg><span>العودة</span> </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Page 6: Plant Care Video -->
+   <div id="plant-care-video" class="page">
+    <div class="min-h-screen bg-gradient-to-br from-purple-50 to-green-50 pt-24 px-4 pb-12">
+     <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-8">
+       <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4" id="plant-name-video">اسم النبات</h2>
+       <p class="text-gray-600">شاهد فيديو إرشادي عن طريقة الزراعة والعناية</p>
+      </div>
+      <div class="bg-white rounded-3xl p-8 shadow-lg"><!-- Video -->
+       <div class="bg-gray-900 rounded-2xl overflow-hidden mb-8 aspect-video flex items-center justify-center">
+        <div class="text-center"><span class="text-6xl block mb-4">🎥</span>
+         <p class="text-white text-lg">فيديو تعليمي عن الزراعة والعناية</p>
+         <p class="text-gray-400 text-sm mt-2">المدة: 5 دقائق</p>
+        </div>
+       </div><!-- Care Instructions -->
+       <div id="care-instructions" class="space-y-4 mb-8"><!-- Instructions will be added here -->
+       </div><!-- Confirmation --> <button onclick="confirmPlantPlanting()" class="btn-primary w-full py-4 rounded-xl text-white font-bold text-lg"> ✓ تم زراعة النبات </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Page 7: Plant Monitoring Dashboard -->
+   <div id="plant-dashboard" class="page">
+    <div class="min-h-screen bg-gradient-to-br from-purple-50 to-green-50 pt-24 px-4 pb-12">
+     <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-8">
+       <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">🌱 لوحة متابعة النباتات</h2>
+      </div><!-- My Plants Tabs -->
+      <div class="flex gap-4 mb-8 justify-center"><button onclick="switchTab('my-plants')" class="btn-primary px-6 py-3 rounded-full text-white font-bold tab-btn" data-tab="my-plants"> نباتاتي </button> <button onclick="switchTab('new-plant')" class="bg-gray-200 hover:bg-gray-300 px-6 py-3 rounded-full text-gray-700 font-bold tab-btn" data-tab="new-plant"> + زراعة جديدة </button> <button onclick="switchTab('dashboard')" class="bg-gray-200 hover:bg-gray-300 px-6 py-3 rounded-full text-gray-700 font-bold tab-btn" data-tab="dashboard"> لوحة الشرف </button>
+      </div><!-- Tab Content -->
+      <div id="my-plants" class="tab-content">
+       <div id="plants-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Plants will be displayed here -->
+       </div>
+      </div>
+      <div id="new-plant" class="tab-content hidden">
+       <div class="bg-white rounded-3xl p-8 shadow-lg text-center"><span class="text-6xl block mb-4">🌱</span>
+        <p class="text-gray-600 mb-6">اختر حجم المكان وابدأ في زراعة نبات جديد</p><button onclick="navigateTo('home-farming-size')" class="btn-secondary px-8 py-4 rounded-full text-white font-bold"> زراعة جديدة </button>
+       </div>
+      </div>
+      <div id="dashboard" class="tab-content hidden">
+       <div class="bg-white rounded-3xl p-8 shadow-lg">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6">🏆 لوحة الشرف</h3>
+        <div id="leaderboard" class="space-y-4"><!-- Leaderboard will be here -->
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Page 8: Public Farming Map -->
+   <div id="public-farming-map" class="page">
+    <div class="min-h-screen bg-gradient-to-br from-purple-50 to-green-50 pt-24 px-4 pb-12">
+     <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-8">
+       <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">🗺️ الزراعة في الأماكن العامة</h2>
+      </div><!-- Interactive Map -->
+      <div class="bg-white rounded-3xl p-8 shadow-lg mb-8">
+       <div class="gps-map mb-6">
+        <div class="text-center"><span class="text-8xl block mb-4">🗺️</span>
+         <p class="text-gray-600 text-lg">خريطة المنطقة الشرقية</p>
+        </div>
+       </div><!-- Map Legends -->
+       <div class="grid md:grid-cols-3 gap-6 mb-6">
+        <div class="flex items-center gap-3 p-4 bg-green-50 rounded-xl"><span class="text-3xl">🌱</span>
+         <div>
+          <p class="font-bold text-gray-800">المشاتل المعتمدة</p>
+          <p class="text-sm text-gray-600">احصل على الشتلات والأدوات</p>
+         </div>
+        </div>
+        <div class="flex items-center gap-3 p-4 bg-purple-50 rounded-xl"><span class="text-3xl">🏛️</span>
+         <div>
+          <p class="font-bold text-gray-800">مراكز البلدية</p>
+          <p class="text-sm text-gray-600">استلم الحزم المجانية</p>
+         </div>
+        </div>
+        <div class="flex items-center gap-3 p-4 bg-yellow-50 rounded-xl"><span class="text-3xl">🟩</span>
+         <div>
+          <p class="font-bold text-gray-800">مناطق الزراعة</p>
+          <p class="text-sm text-gray-600">اختر مكان زراعتك</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Public Farming Actions -->
+      <div class="grid md:grid-cols-2 gap-6 mb-8">
+       <div class="bg-white rounded-3xl p-8 shadow-lg">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">📦 طلب حزمة الزراعة</h3>
+        <p class="text-gray-600 mb-6">اختر أقرب مركز بلدية وحجز حزمتك المجانية</p><button onclick="bookPackage()" class="btn-secondary w-full py-3 rounded-xl text-white font-bold"> حجز حزمة </button>
+       </div>
+       <div class="bg-white rounded-3xl p-8 shadow-lg">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🟩 اختيار مكان الزراعة</h3>
+        <p class="text-gray-600 mb-6">اختر مربع أخضر وابدأ مهمة التشجير</p><button onclick="startPlantingMission()" class="btn-primary w-full py-3 rounded-xl text-white font-bold"> بدء مهمة </button>
+       </div>
+      </div>
+      <div class="text-center"><button onclick="navigateTo('farming-type')" class="text-gray-500 hover:text-purple-600 flex items-center gap-2 mx-auto">
+        <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg><span>العودة</span> </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Page 9: About -->
+   <div id="about" class="page">
+    <div class="min-h-screen bg-white pt-24 px-4 pb-12">
+     <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+       <h2 class="text-3xl md:text-5xl font-bold text-gray-800 mb-6">عن مشروع أثر</h2>
+       <p class="text-xl text-gray-600 max-w-3xl mx-auto">منصة متكاملة للزراعة الذكية تجمع بين التقنية والاستدامة</p>
+      </div><!-- Our Aspirations -->
+      <div class="bg-gradient-to-r from-purple-500 to-green-500 rounded-3xl p-8 md:p-12 mb-16 text-white">
+       <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div>
+         <h3 class="text-2xl md:text-3xl font-bold mb-4">🌟 طموحاتنا</h3>
+         <p class="text-purple-50 text-lg leading-relaxed mb-6">نطمح إلى تحقيق الكثير من الإنجازات مع تطور موقعنا وتحسين خدماتنا. نعمل بكل إصرار لنصبح المنصة الأولى للزراعة الذكية في المملكة والمنطقة، ونسعى لتمكين كل فرد على المساهمة في تخضير مجتمعه.</p>
+         <div class="flex gap-4">
+          <div class="bg-white/20 rounded-lg p-4 text-center"><span class="text-2xl block mb-2">🌱</span> <span class="text-sm">التطور المستمر</span>
+          </div>
+          <div class="bg-white/20 rounded-lg p-4 text-center"><span class="text-2xl block mb-2">🎯</span> <span class="text-sm">الاستدامة</span>
+          </div>
+          <div class="bg-white/20 rounded-lg p-4 text-center"><span class="text-2xl block mb-2">🤝</span> <span class="text-sm">المجتمع</span>
+          </div>
+         </div>
+        </div>
+        <div class="flex justify-center">
+         <div class="w-48 h-48 rounded-full bg-white/10 flex items-center justify-center">
+          <div class="w-36 h-36 rounded-full bg-white/20 flex items-center justify-center"><span class="text-6xl">🚀</span>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Features -->
+      <div class="grid md:grid-cols-2 gap-8 mb-16">
+       <div class="bg-purple-50 rounded-3xl p-8">
+        <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2"><span>💡</span> مميزات التطبيق</h3>
+        <ul class="space-y-3 text-gray-600">
+         <li class="flex items-start gap-3"><span class="text-purple-500 mt-1">✓</span> <span>تطبيق ذكي يدعم الزراعة المنزلية والعامة</span></li>
+         <li class="flex items-start gap-3"><span class="text-purple-500 mt-1">✓</span> <span>نظام GPS متقدم لتحديد المواقع</span></li>
+         <li class="flex items-start gap-3"><span class="text-purple-500 mt-1">✓</span> <span>متابعة دورية وتنبيهات ذكية</span></li>
+         <li class="flex items-start gap-3"><span class="text-purple-500 mt-1">✓</span> <span>مكافآت وأوسمة رسمية</span></li>
+        </ul>
+       </div>
+       <div class="bg-green-50 rounded-3xl p-8">
+        <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2"><span>🎯</span> أهدافنا</h3>
+        <ul class="space-y-3 text-gray-600">
+         <li class="flex items-start gap-3"><span class="text-green-500 mt-1">✓</span> <span>نشر الوعي بالزراعة المستدامة</span></li>
+         <li class="flex items-start gap-3"><span class="text-green-500 mt-1">✓</span> <span>تخضير المدن والأماكن العامة</span></li>
+         <li class="flex items-start gap-3"><span class="text-green-500 mt-1">✓</span> <span>دعم الأمن الغذائي المحلي</span></li>
+         <li class="flex items-start gap-3"><span class="text-green-500 mt-1">✓</span> <span>تحقيق رؤية 2030</span></li>
+        </ul>
+       </div>
+      </div>
+      <div class="text-center"><button onclick="navigateTo('home')" class="btn-primary px-8 py-4 rounded-full text-white font-bold text-lg inline-flex items-center gap-2"> <span>العودة للرئيسية</span> </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Page 10: Contact -->
+   <div id="contact" class="page">
+    <div class="min-h-screen bg-gradient-to-br from-gray-50 to-purple-50 pt-24 px-4 pb-12">
+     <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+       <h2 class="text-3xl md:text-5xl font-bold text-gray-800 mb-6">تواصل معنا</h2>
+       <p class="text-xl text-gray-600 max-w-2xl mx-auto">نحن هنا لمساعدتك. تواصل معنا في أي وقت</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8"><!-- Contact Form -->
+       <div class="bg-white rounded-3xl p-8 shadow-lg">
+        <h3 class="text-xl font-bold text-gray-800 mb-6">أرسل رسالتك</h3>
+        <form id="contact-form" onsubmit="handleFormSubmit(event)">
+         <div class="space-y-4">
+          <div><label for="name" class="block text-sm font-medium text-gray-700 mb-2">الاسم</label> <input type="text" id="name" required class="input-field w-full px-4 py-3 rounded-xl focus:outline-none" placeholder="أدخل اسمك">
+          </div>
+          <div><label for="email" class="block text-sm font-medium text-gray-700 mb-2">البريد الإلكتروني</label> <input type="email" id="email" required class="input-field w-full px-4 py-3 rounded-xl focus:outline-none" placeholder="example@email.com">
+          </div>
+          <div><label for="message" class="block text-sm font-medium text-gray-700 mb-2">الرسالة</label> <textarea id="message" rows="4" required class="input-field w-full px-4 py-3 rounded-xl focus:outline-none resize-none" placeholder="اكتب رسالتك..."></textarea>
+          </div><button type="submit" class="btn-primary w-full py-4 rounded-xl text-white font-bold"> إرسال </button>
+         </div>
+        </form>
+        <div id="contact-success" class="hidden mt-4 p-4 bg-green-100 text-green-700 rounded-xl text-center success-message">
+         ✅ تم إرسال رسالتك بنجاح!
+        </div>
+       </div><!-- Contact Info -->
+       <div class="space-y-6">
+        <div class="bg-white rounded-3xl p-8 shadow-lg">
+         <h3 class="text-xl font-bold text-gray-800 mb-6">معلومات التواصل</h3>
+         <div class="space-y-4">
+          <div class="flex items-center gap-4">
+           <div class="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center text-white text-xl">
+            📧
+           </div>
+           <div>
+            <p class="text-sm text-gray-500">البريد الإلكتروني</p>
+            <p class="font-medium text-gray-800">info@athar.sa</p>
+           </div>
+          </div>
+          <div class="flex items-center gap-4">
+           <div class="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center text-white text-xl">
+            📱
+           </div>
+           <div>
+            <p class="text-sm text-gray-500">الهاتف</p>
+            <p class="font-medium text-gray-800">+966 50 123 4567</p>
+           </div>
+          </div>
+          <div class="flex items-center gap-4">
+           <div class="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center text-white text-xl">
+            ⏰
+           </div>
+           <div>
+            <p class="text-sm text-gray-500">ساعات العمل</p>
+            <p class="font-medium text-gray-800">24/7 طوال الأسبوع</p>
+           </div>
+          </div>
+         </div>
+        </div>
+        <div class="bg-gradient-to-br from-purple-500 to-green-500 rounded-3xl p-8 text-white">
+         <h3 class="text-xl font-bold mb-4">تابعنا</h3>
+         <div class="flex gap-4"><a href="#" class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center hover:bg-white/30">𝕏</a> <a href="#" class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center hover:bg-white/30">📷</a> <a href="#" class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center hover:bg-white/30">f</a> <a href="#" class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center hover:bg-white/30">in</a>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Footer -->
+   <footer class="bg-gray-900 text-white py-8 px-4">
+    <div class="max-w-6xl mx-auto text-center">
+     <p>© 2024 أثر | الزراعة الذكية. جميع الحقوق محفوظة.</p>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // Data Management
+    let currentUser = null;
+    let currentPlaceSize = null;
+    let userPlants = [];
+
+    // Plant Database for Eastern Region
+    const plantsDatabase = {
+      small: [
+        { id: 1, name: 'ريحان', emoji: '🌿', difficulty: 'سهل', water: 'متوسط', light: 'مشمس', success: '95%', color: 'bg-green-300' },
+        { id: 2, name: 'نعناع', emoji: '🌱', difficulty: 'سهل', water: 'عالي', light: 'ظل جزئي', success: '90%', color: 'bg-green-400' },
+        { id: 3, name: 'روزماري', emoji: '🌿', difficulty: 'متوسط', water: 'منخفض', light: 'مشمس', success: '85%', color: 'bg-green-500' },
+        { id: 4, name: 'بقدونس', emoji: '🌱', difficulty: 'سهل', water: 'متوسط', light: 'مشمس', success: '92%', color: 'bg-yellow-300' },
+      ],
+      medium: [
+        { id: 5, name: 'طماطم', emoji: '🍅', difficulty: 'متوسط', water: 'عالي', light: 'مشمس', success: '88%', color: 'bg-red-400' },
+        { id: 6, name: 'خيار', emoji: '🥒', difficulty: 'متوسط', water: 'عالي', light: 'مشمس', success: '87%', color: 'bg-green-500' },
+        { id: 7, name: 'فلفل', emoji: '🌶️', difficulty: 'متوسط', water: 'متوسط', light: 'مشمس', success: '85%', color: 'bg-yellow-400' },
+        { id: 8, name: 'بصل', emoji: '🧅', difficulty: 'سهل', water: 'منخفض', light: 'مشمس', success: '90%', color: 'bg-yellow-300' },
+      ],
+      large: [
+        { id: 9, name: 'تمر', emoji: '🌴', difficulty: 'صعب', water: 'منخفض', light: 'مشمس', success: '75%', color: 'bg-amber-500' },
+        { id: 10, name: 'ليمون', emoji: '🍋', difficulty: 'متوسط', water: 'متوسط', light: 'مشمس', success: '80%', color: 'bg-yellow-400' },
+        { id: 11, name: 'برتقال', emoji: '🍊', difficulty: 'متوسط', water: 'متوسط', light: 'مشمس', success: '82%', color: 'bg-orange-400' },
+        { id: 12, name: 'جوافة', emoji: '🥝', difficulty: 'سهل', water: 'متوسط', light: 'مشمس', success: '88%', color: 'bg-green-400' },
+      ]
+    };
+
+    // Navigation
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      const targetPage = document.getElementById(pageId);
+      if (targetPage) {
+        targetPage.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // Authentication
+    function handleLogin() {
+      const name = document.getElementById('login-name').value.trim();
+      const idNumber = document.getElementById('id-number').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      const errorDiv = document.getElementById('login-error');
+
+      errorDiv.textContent = '';
+
+      if (!name || !idNumber || !password) {
+        errorDiv.textContent = '⚠️ يرجى ملء جميع الحقول';
+        return;
+      }
+
+      // Validate ID number (10 digits starting with 1 or 2)
+      if (!/^[12]\d{9}$/.test(idNumber)) {
+        errorDiv.textContent = '⚠️ رقم الهوية يجب أن يكون 10 أرقام ويبدأ بـ 1 أو 2';
+        return;
+      }
+
+      currentUser = { id: idNumber, name, password };
+      
+      document.getElementById('login-form').classList.add('hidden');
+      document.getElementById('login-success').classList.remove('hidden');
+      document.getElementById('user-name').textContent = name;
+      document.getElementById('user-info').classList.remove('hidden');
+
+      setTimeout(() => {
+        navigateTo('farming-type');
+      }, 2000);
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('login-form').classList.remove('hidden');
+      document.getElementById('login-success').classList.add('hidden');
+      document.getElementById('user-info').classList.add('hidden');
+      document.getElementById('login-name').value = '';
+      document.getElementById('id-number').value = '';
+      document.getElementById('login-password').value = '';
+      navigateTo('home');
+    }
+
+    // Farming Type
+    function startHomeFarming() {
+      navigateTo('home-farming-size');
+    }
+
+    function startPublicFarming() {
+      navigateTo('public-farming-map');
+    }
+
+    // Place Size Selection
+    function selectPlaceSize(size) {
+      currentPlaceSize = size;
+      displayPlants(size);
+      navigateTo('plant-selection');
+    }
+
+    // Plant Display
+    function displayPlants(size) {
+      const plants = plantsDatabase[size] || [];
+      const grid = document.getElementById('plants-grid');
+      grid.innerHTML = '';
+
+      const sizeText = { small: 'صغير', medium: 'متوسط', large: 'كبير' };
+      document.getElementById('place-size-text').textContent = `المنطقة الشرقية - حجم ${sizeText[size]}`;
+
+      plants.forEach(plant => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-6 shadow-lg card-hover cursor-pointer border-2 border-transparent hover:border-purple-400';
+        card.onclick = () => selectPlant(plant);
+        card.innerHTML = `
+          <div class="flex items-start justify-between mb-4">
+            <span class="text-5xl">${plant.emoji}</span>
+            <div class="text-right">
+              <p class="text-2xl font-bold text-gray-800">${plant.name}</p>
+              <p class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">${plant.success} نجاح</p>
+            </div>
+          </div>
+          <div class="space-y-2 text-sm text-gray-600">
+            <p>📊 المستوى: ${plant.difficulty}</p>
+            <p>💧 المياه: ${plant.water}</p>
+            <p>☀️ الضوء: ${plant.light}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectPlant(plant) {
+      // Show care video
+      document.getElementById('plant-name-video').textContent = plant.name;
+      
+      const careInstructions = document.getElementById('care-instructions');
+      careInstructions.innerHTML = `
+        <div class="space-y-3">
+          <h4 class="font-bold text-gray-800 text-lg">🌱 تعليمات الزراعة:</h4>
+          <div class="bg-blue-50 rounded-xl p-4">
+            <p>✓ الماء: ${plant.water}</p>
+            <p>✓ الضوء: ${plant.light}</p>
+            <p>✓ المستوى: ${plant.difficulty}</p>
+            <p>✓ فترة النمو: 4-8 أسابيع</p>
+          </div>
+        </div>
+      `;
+
+      window.currentSelectedPlant = plant;
+      navigateTo('plant-care-video');
+    }
+
+    function confirmPlantPlanting() {
+      if (window.currentSelectedPlant) {
+        userPlants.push({
+          ...window.currentSelectedPlant,
+          dateAdded: new Date().toISOString(),
+          health: 100,
+          waterLevel: 75,
+          nextWatering: '2 ساعة'
+        });
+        alert('✅ تم إضافة النبات إلى حسابك بنجاح!');
+        navigateTo('plant-dashboard');
+        displayMyPlants();
+      }
+    }
+
+    function displayMyPlants() {
+      const plantsList = document.getElementById('plants-list');
+      plantsList.innerHTML = '';
+
+      if (userPlants.length === 0) {
+        plantsList.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 text-center">
+            <span class="text-6xl block mb-4">🌱</span>
+            <p class="text-gray-600 mb-6">لم تضف أي نبات حتى الآن</p>
+            <button onclick="switchTab('new-plant')" class="btn-primary px-6 py-3 rounded-full text-white font-bold">
+              أضف نبات جديد
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      userPlants.forEach((plant, index) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl shadow-lg overflow-hidden card-hover';
+        card.innerHTML = `
+          <div class="${plant.color} p-6 text-white text-center">
+            <span class="text-5xl block mb-2">${plant.emoji}</span>
+            <p class="text-xl font-bold">${plant.name}</p>
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-600">صحة النبات</span>
+                <span class="font-bold text-green-600">${plant.health}%</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full" style="width: ${plant.health}%"></div>
+              </div>
+            </div>
+            
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-600">رطوبة التربة</span>
+                <span class="font-bold text-blue-600">${plant.waterLevel}%</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-2 rounded-full" style="width: ${plant.waterLevel}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-yellow-50 rounded-lg p-3 text-center">
+              <p class="text-sm text-gray-600">⏳ الري القادم</p>
+              <p class="font-bold text-yellow-700">${plant.nextWatering}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button class="bg-blue-100 text-blue-600 py-2 rounded-lg text-sm font-bold hover:bg-blue-200">
+                📊 تحليل
+              </button>
+              <button class="bg-red-100 text-red-600 py-2 rounded-lg text-sm font-bold hover:bg-red-200">
+                🗑️ حذف
+              </button>
+            </div>
+          </div>
+        `;
+        plantsList.appendChild(card);
+      });
+    }
+
+    // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('btn-primary', 'text-white');
+        btn.classList.add('bg-gray-200', 'text-gray-700');
+      });
+
+      document.getElementById(tabName).classList.remove('hidden');
+      document.querySelector(`[data-tab="${tabName}"]`).classList.remove('bg-gray-200', 'text-gray-700');
+      document.querySelector(`[data-tab="${tabName}"]`).classList.add('btn-primary', 'text-white');
+    }
+
+    // Public Farming
+    function bookPackage() {
+      alert('📦 تم حجز الحزمة بنجاح!\nتوجه إلى أقرب مركز بلدية واستلمها برقم الهوية الخاص بك');
+    }
+
+    function startPlantingMission() {
+      navigateTo('plant-selection');
+    }
+
+    // GPS Location
+    function getLocation() {
+      alert('📍 تم تحديث الموقع: المنطقة الشرقية - الدمام');
+    }
+
+    // Form submission
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const form = document.getElementById('contact-form');
+      const success = document.getElementById('contact-success');
+      form.style.display = 'none';
+      success.classList.remove('hidden');
+      setTimeout(() => {
+        form.reset();
+        form.style.display = 'block';
+        success.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Element SDK Configuration
+    const defaultConfig = {
+      app_title: 'أثر | الزراعة الذكية',
+      contact_email: 'info@athar.sa'
+    };
+
+    let config = { ...defaultConfig };
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...newConfig };
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['app_title', config.app_title || defaultConfig.app_title],
+          ['contact_email', config.contact_email || defaultConfig.contact_email]
+        ])
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9caf2b2e744f733b',t:'MTc3MDU5NjA4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
